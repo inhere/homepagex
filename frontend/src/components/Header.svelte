@@ -28,6 +28,16 @@
     dispatch('open-login');
   }
 
+  // 点顶部 logo / 首页图标回到首页。带修饰键或中键点击保持浏览器原生行为
+  // （新标签页打开），否则交给 App 做单页切换，避免整页刷新。
+  function handleHomeClick(event) {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+      return;
+    }
+    event.preventDefault();
+    dispatch('home');
+  }
+
   function togglePermDropdown(event) {
     event.stopPropagation();
     showPermDropdown = !showPermDropdown;
@@ -95,13 +105,21 @@
 
 <header class="header">
   <div class="header-content">
-    {#if logo}
-      <img src={logo} alt="Logo" class="logo" />
-    {:else}
-      <div class="logo-placeholder">
-        <i class="fas fa-home"></i>
-      </div>
-    {/if}
+    <a
+      class="logo-link"
+      href="/"
+      title="回到首页"
+      aria-label="回到首页"
+      on:click={handleHomeClick}
+    >
+      {#if logo}
+        <img src={logo} alt="Logo" class="logo" />
+      {:else}
+        <div class="logo-placeholder">
+          <i class="fas fa-home"></i>
+        </div>
+      {/if}
+    </a>
 
     <div class="title-section">
       <h1 class="title">{title}</h1>
@@ -185,6 +203,28 @@
     gap: 20px;
     padding: 20px 30px;
     backdrop-filter: blur(10px);
+  }
+
+  .logo-link {
+    display: inline-flex;
+    flex-shrink: 0;
+    border-radius: 12px;
+    text-decoration: none;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .logo-link:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px var(--shadow, rgba(0, 0, 0, 0.35));
+  }
+
+  .logo-link:active {
+    transform: translateY(0);
+  }
+
+  .logo-link:focus-visible {
+    outline: 2px solid var(--accent, #a8dadc);
+    outline-offset: 3px;
   }
 
   .logo {
@@ -456,7 +496,6 @@
       width: 48px;
       height: 48px;
     }
-
     .user-info-wrapper {
       order: 2;
     }

@@ -418,6 +418,19 @@
     }
   }
 
+  // 点顶部 logo / 首页图标回首页。与导航条同一套单页切换：不整页刷新，
+  // 同时把 iframe 视图的 ?view= 参数清掉，回到首页的 YAML 页面。
+  function handleNavigateHome() {
+    if (getRoute() === '/' && !iframeNav) {
+      return;
+    }
+    iframeNav = null;
+    if (window.location.pathname !== '/' || window.location.search !== '') {
+      history.pushState({}, '', '/');
+    }
+    loadConfig('/');
+  }
+
   function handlePopstate() {
     loadConfig();
   }
@@ -540,6 +553,7 @@
         title={$pageConfig.title}
         subtitle={$pageConfig.subtitle}
         logo={$pageConfig.logo}
+        on:home={handleNavigateHome}
         on:open-editor={openYamlEditor}
         on:open-login={openLoginModal}
         on:logged-out={handleLogout}
